@@ -113,7 +113,7 @@ export class PetController {
    };
    this.removeWidget = dispose;
    return {
-    render: (width: number) => engine.render(width, (tui.terminal?.rows ?? process.stdout.rows ?? 24) < 14 ? 1 : 3)
+    render: (width: number) => engine.render(width, (tui.size?.().rows ?? tui.terminal?.rows ?? process.stdout.rows ?? 24) < 14 ? 1 : 3)
      .map(line => colorPet(theme, this.settings.palette, line)),
     invalidate() { },
     dispose,
@@ -171,7 +171,7 @@ export class PetController {
 
  resetFeed(): void { this.engine?.resetFeed(); }
 
- async configure(ctx: PettyCommandContext, key: (data: string, key: string) => boolean,
+ async configure(ctx: PettyCommandContext, key: (data: string, key: string, keybindings?: unknown) => boolean,
   clip: (text: string, width: number) => string): Promise<void> {
   this.ensure(ctx);
   const engine = this.engine;
@@ -181,11 +181,12 @@ export class PetController {
   this.menuAbort = abort;
   let closeMenu: (() => void) | undefined;
   try {
-   await ctx.ui.custom<void>((tui, theme, _keys, done) => {
+   await ctx.ui.custom<void>((tui, theme, keybindings, done) => {
     const menu = createPetMenu({
      settings: this.settings, engine,
-     rows: () => tui.terminal?.rows ?? process.stdout.rows ?? 24,
-     key, clip,
+     rows: () => tui.size?.().rows ?? tui.terminal?.rows ?? process.stdout.rows ?? 24,
+     key: (data, name) => key(data, name, keybindings),
+     clip,
      color: (palette, text) => colorPet(theme, palette, text),
      redraw: () => tui.requestRender(),
      commit: settings => {

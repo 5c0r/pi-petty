@@ -3,11 +3,13 @@
  * consumes. The real contracts live in each host's coding-agent package
  * (oh-my-pi extensibility/extensions/types.ts; earendil-works/pi
  * core/extensions/types.d.ts); this dir carries no node_modules, so these are
- * the compile-time shadows. Runtime host differences are shimmed in index.ts.
+ * the compile-time shadows. Shared TUI behavior lives in pet-compat.ts.
  */
 
 /** Structural subset of TUI. */
 export interface TuiLike {
+	/** Terminal size in cells on OMP; Pi exposes it on `terminal` instead. */
+	size?(): { readonly rows: number; readonly columns: number };
 	requestRender(): void;
 	readonly terminal?: { readonly rows: number; readonly columns: number };
 }
