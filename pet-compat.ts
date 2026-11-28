@@ -8,14 +8,59 @@ const menuKeybindings = {
 const kittyArrow = /^\x1b\[1;1(?::1)?([ABCD])$/;
 const sgr = /\x1b\[[\d;:]*m/y;
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-const stringWidth = (globalThis as typeof globalThis & {
-	Bun: { stringWidth(text: string): number };
-}).Bun.stringWidth;
+const combiningMark = /^\p{Mark}$/u;
+const emojiPresentation = /\p{Emoji_Presentation}/u;
+const emojiVariation = /\uFE0F/u;
+const extendedPictographic = /\p{Extended_Pictographic}/u;
+const wideRanges = [
+	[0x1100, 0x115f],
+	[0x231a, 0x231b],
+	[0x2329, 0x232a],
+	[0x2e80, 0xa4cf],
+	[0xac00, 0xd7a3],
+	[0xf900, 0xfaff],
+	[0xfe10, 0xfe19],
+	[0xfe30, 0xfe6f],
+	[0xff00, 0xff60],
+	[0xffe0, 0xffe6],
+	[0x16fe0, 0x16fe4],
+	[0x17000, 0x187f7],
+	[0x18800, 0x18cd5],
+	[0x18d00, 0x18d08],
+	[0x1b000, 0x1b2fb],
+	[0x1f200, 0x1f251],
+	[0x20000, 0x3fffd],
+] as const;
 
 type HostKeybindings = {
 	matches?: (data: string, action: string) => boolean;
 	matchesId?: (id: string, action: string) => boolean;
 };
+
+function isWideCodePoint(codePoint: number): boolean {
+	let low = 0;
+	let high: number = wideRanges.length;
+	while (low < high) {
+		const middle = (low + high) >>> 1;
+		const range = wideRanges[middle];
+		if (codePoint < range[0]) high = middle;
+		else if (codePoint > range[1]) low = middle + 1;
+		else return true;
+	}
+	return false;
+}
+
+function graphemeWidth(grapheme: string): number {
+	let width = 0;
+	for (const character of grapheme) {
+		const codePoint = character.codePointAt(0)!;
+		if (codePoint === 0x20e3) return 2;
+		if (codePoint === 0x200d || codePoint === 0xfe0e || codePoint === 0xfe0f || combiningMark.test(character)) continue;
+		if (isWideCodePoint(codePoint) || emojiPresentation.test(character)) return 2;
+		width = 1;
+	}
+	return width && emojiVariation.test(grapheme) && extendedPictographic.test(grapheme) ? 2 : width;
+}
 
 function keyId(data: string): string | undefined {
 	switch (data) {
@@ -88,7 +133,7 @@ export function truncatePetLine(text: string, width: number): string {
 				continue;
 			}
 		}
-		const segmentWidth = stringWidth(segment);
+		const segmentWidth = graphemeWidth(segment);
 		if (columns + segmentWidth > maxWidth) {
 			return text.slice(0, index) + (sawSgr ? "\x1b[0m" : "");
 		}
