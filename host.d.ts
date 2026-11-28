@@ -1,20 +1,15 @@
 /**
  * Ambient declarations for host-resolved modules.
  *
- * Entry imports the "@earendil-works/*" scope: earendil-works/pi resolves it
- * natively; oh-my-pi (omp) remaps it to its bundled in-process copies
- * (legacy-pi-compat PI_SCOPE_ALIASES includes "earendil-works" — verified
- * live). This dir intentionally carries no node_modules, so tsc needs these
- * minimal shapes. Sources:
- *   - earendil-works/pi packages/tui (matchesKey, truncateToWidth),
- *     packages/coding-agent barrel (getAgentDir)
- *   - omp equivalents (same positional contracts)
+ * The entry imports getAgentDir from the Pi coding-agent root: Pi resolves it
+ * natively, and OMP remaps the earendil-works scope to its bundled host copy.
+ * TUI compatibility helpers are implemented locally; no Pi TUI module is
+ * imported because its component API is not provided by OMP.
+ *
+ * This dir intentionally carries no node_modules, so tsc needs these
+ * minimal shapes.
  */
 
-declare module "@earendil-works/pi-tui" {
-	export function matchesKey(data: string, key: string): boolean;
-	export function truncateToWidth(text: string, width: number, ellipsis?: string, pad?: boolean): string;
-}
 
 declare module "@earendil-works/pi-coding-agent" {
 	export function getAgentDir(): string;

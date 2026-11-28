@@ -13,12 +13,8 @@ mock.module("@earendil-works/pi-coding-agent", () => ({
 		return petAgentDir;
 	},
 }));
-mock.module("@earendil-works/pi-tui", () => ({
-	matchesKey: () => false,
-	truncateToWidth: (text: string, width: number) => text.slice(0, Math.max(0, width)),
-}));
 
-// ponytail: host modules are absent in this dependency-free repo; import only after Bun test mocks exist.
+// Host modules are absent in this dependency-free repo; import only after Bun test mocks exist.
 const { default: pettyExtension } = await import("./index");
 
 type CommandHandler = (args: string, context: PettyContext) => Promise<void>;

@@ -10,7 +10,7 @@
  */
 
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
-import { matchesKey, truncateToWidth } from "@earendil-works/pi-tui";
+import { matchesPetKey, truncatePetLine } from "./pet-compat";
 import { PetController } from "./pet-host";
 import type { PettyExtensionAPI } from "./api";
 
@@ -76,7 +76,7 @@ export default function pettyExtension(pi: PettyExtensionAPI): void {
 	pi.registerCommand("petty", {
 		description: "Customize your local Petty desk pet with a live preview",
 		handler: async (_args, ctx) => {
-			await pets.configure(ctx, matchesKey, (text, width) => truncateToWidth(text, width, ""));
+			await pets.configure(ctx, matchesPetKey, truncatePetLine);
 		},
 	});
 }
